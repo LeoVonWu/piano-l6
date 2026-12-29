@@ -1,165 +1,375 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#10141d">
-<title>Piano L6 V2.2</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101318">
+<title>Piano L6 V4.3.5 三组八度·重音版</title>
 <style>
-:root{--bg:#10141d;--panel:#1a2130;--muted:#9ba8bd;--white:#f7f8fb;--accent:#77d7c2}
+:root{--bg:#111214;--panel:#1b1c1f;--panel2:#232428;--muted:#a19b90;--gold:#d5b77c;--gold-bright:#f4d99b;--gold-dim:#8f7447;--done:#a78c5c;--current:#e8c987;--future:#777a80}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;overscroll-behavior:none}
-body{display:flex;flex-direction:column;padding:clamp(8px,1.5vw,22px);gap:clamp(6px,1vw,12px);touch-action:pan-x pan-y}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px}
-.brand{font-size:clamp(18px,2.2vw,30px);font-weight:700;letter-spacing:.04em}
-.sub{font-size:clamp(10px,1.1vw,14px);color:var(--muted);margin-top:2px}
-.controls{display:flex;align-items:center;gap:8px}
-button{border:1px solid #394458;background:var(--panel);color:#fff;border-radius:10px;padding:9px 12px;font-size:clamp(11px,1.1vw,15px);white-space:nowrap}
-button:active{background:#34435a}
-.volume{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
-input{width:clamp(65px,9vw,120px);accent-color:var(--accent)}
-main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
-.info{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:clamp(11px,1.2vw,15px)}
-#note{color:var(--accent);font-weight:700;font-size:clamp(16px,1.8vw,24px)}
-.keyboard{height:75vh;height:75svh;min-height:220px;position:relative;display:flex;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;border-radius:0 0 10px 10px;overflow:hidden}
-.white{position:relative;flex:1;min-width:0;background:linear-gradient(180deg,#fff 0%,#e8edf3 100%);border:1px solid #aab2bf;border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:clamp(7px,1.2vw,14px);color:#536071;font-size:clamp(9px,1vw,14px);box-shadow:inset 0 -4px 0 #d1d8e1}
-.white.active{background:linear-gradient(180deg,#d8fff5,#8de3d0);box-shadow:inset 0 -4px 0 #58bda9}
-.black{position:absolute;z-index:2;top:0;height:60%;width:4.4%;transform:translateX(-50%);background:linear-gradient(100deg,#303847,#111722 70%);border:1px solid #05080e;border-radius:0 0 5px 5px;box-shadow:0 4px 6px #0008;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;color:#aeb8c8;font-size:clamp(8px,.8vw,11px)}
-.black.active{background:linear-gradient(100deg,#75cdbb,#2b8274);color:#061b18}
-footer{text-align:center;color:#718096;font-size:clamp(9px,.9vw,12px)}
-@media(max-width:650px){body{padding:7px}.volume span{display:none}.black{width:5%}}
-@media(orientation:landscape) and (min-width:700px){body{padding:12px 20px}main{gap:7px}}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f3eee4;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;touch-action:manipulation}
+body{display:flex;flex-direction:column;padding:clamp(9px,1.5vw,19px);gap:clamp(7px,1vh,11px);background:radial-gradient(ellipse at 50% -25%,#302a20 0%,#171719 42%,#101113 100%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+.brand{font-size:clamp(16px,2.1vw,23px);font-weight:800;letter-spacing:.13em;color:#f1e4c8}.brand span{color:var(--gold)!important;font-size:.68em;letter-spacing:.08em}
+.status{font-size:clamp(10px,1.2vw,13px);color:var(--muted);text-align:right}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button,select{border:1px solid #494239;background:linear-gradient(180deg,#292722,#201f1c);color:#eee7da;border-radius:11px;padding:9px 13px;font-size:clamp(11px,1.2vw,14px);font-weight:650;box-shadow:inset 0 1px 0 #ffffff0b}
+button.primary{background:linear-gradient(135deg,#e7cd98,#c7a76d);color:#282116;border-color:#e1c58e}
+button.accent-on{background:linear-gradient(135deg,#ffbc70,#d48b46);color:#1a1209;border-color:#ffb260;}
+button:disabled{opacity:.45}
+#volume{width:clamp(70px,11vw,130px);accent-color:var(--gold)}
+.controls label{color:var(--muted)!important}
+#score-panel{background:linear-gradient(145deg,#242326,#1a1b1e);border:1px solid #484034;border-radius:15px;padding:11px 14px 9px;overflow:hidden;box-shadow:0 8px 24px #0005,inset 0 1px 0 #ffffff09}
+.score-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.song-name{font-size:clamp(13px,1.5vw,17px);font-weight:750;color:#f0e4cb}
+#progress{font-size:clamp(10px,1.1vw,12px);color:var(--gold);white-space:nowrap}
+#score-window{height:clamp(52px,8vh,78px);overflow:hidden;position:relative;display:flex;align-items:center}
+#score-track{display:flex;align-items:center;gap:clamp(10px,1.8vw,22px);white-space:nowrap;will-change:transform;transition:transform .18s ease-out;padding:0 46vw}
+.note{font-size:clamp(28px,4.4vw,49px);line-height:1;font-weight:760;color:var(--future);min-width:1ch;text-align:center;transition:color .12s,transform .12s,text-shadow .12s}
+.note.done{color:var(--done)}
+.note.current{color:var(--current);transform:scale(1.2);text-shadow:0 0 18px #d5b77c55}
+.note.wrong{color:#ff7770}
+.note .accent-mark{font-size:0.6em;position:relative;top:-0.4em;color:#ffb366;padding-right:2px;}
+#score-window{touch-action:pan-y;cursor:pointer}
+.note{cursor:pointer;touch-action:manipulation}
+.note:active{filter:brightness(1.25)}
+.white.next-key{outline:2px solid #d5b77c;outline-offset:-4px;box-shadow:inset 0 0 0 2px #e7c987,0 0 16px #d5b77c66;z-index:4}
+.white.next-key:before{content:"NEXT";position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:3px 6px;border-radius:8px;background:#d5b77c;color:#282116;font-size:clamp(8px,.9vw,11px);font-weight:850;letter-spacing:.08em;pointer-events:none;z-index:9}
+.vine-overlay{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40;overflow:visible}
+.vine-overlay path{fill:none;stroke:#e5c27e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #d7ae62) drop-shadow(0 0 9px #d7ae6266);stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:vineTravel .82s cubic-bezier(.16,.72,.28,1) forwards}
+.vine-overlay path.branch{stroke:#f1d89f;stroke-width:1.35;animation-duration:.9s}
+.vine-overlay path.fine{stroke:#b9955b;stroke-width:1;animation-duration:.95s}
+@keyframes vineTravel{0%{stroke-dashoffset:var(--len);opacity:0}12%{opacity:1}78%{opacity:.95}100%{stroke-dashoffset:0;opacity:0}}
+@media (prefers-reduced-motion:reduce){.vine-overlay path{animation-duration:.01ms}}
+.note .octave{font-size:.42em;vertical-align:top;margin-left:1px}
+#score-hint{font-size:clamp(9px,1vw,11px);color:var(--muted);margin-top:5px;text-align:center}
+#notice{color:#b9ad98;font-size:clamp(10px,1.1vw,12px);min-height:16px;text-align:center}
+#keyboard-wrap{height:60dvh;min-height:180px;max-height:calc(100dvh - 220px);display:flex;align-items:stretch;justify-content:center;width:100%;margin:auto 0 0;overflow:visible}
+#keyboard{width:100%;height:100%;display:flex;touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible;isolation:isolate}
+.white{position:relative;flex:1;min-width:0;height:100%;background:linear-gradient(180deg,#fbf8f0 0%,#f0eadc 78%,#d4cbbb 100%);border:1px solid #9e978a;border-radius:11px 11px 16px 16px;box-shadow:inset 0 2px 0 #ffffff, inset 0 -7px 0 #b8ae9e, inset 2px 0 5px #ffffff88, 0 5px 10px #0008;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:clamp(10px,2vh,20px);touch-action:none;overflow:visible;transition:filter .12s,background .12s,box-shadow .12s,transform .12s}
+.white.active{background:linear-gradient(180deg,#fff5d9 0%,#e7cf9c 72%,#c39b59 100%);box-shadow:inset 0 2px 0 #fff8, inset 0 -6px 0 #987342, 0 0 18px #d5b77c66;transform:translateY(3px) scale(.992);z-index:5}
+.white.wrong-key{background:linear-gradient(180deg,#ffe5df,#e7aaa0)}
+.key-label{color:#39352e;font-size:clamp(13px,2vw,20px);font-weight:780;pointer-events:none;position:relative;z-index:8;text-shadow:0 1px #fff8}
+.key-note{display:block;color:#777064;font-size:clamp(7px,0.9vw,11px);font-weight:550;margin-top:2px}
+footer{font-size:10px;color:#8e877a;text-align:center;min-height:14px}
+@media (orientation:portrait){#keyboard-wrap{height:55dvh;max-height:calc(100dvh - 220px)}#score-track{padding-left:42vw;padding-right:42vw}}
 </style>
-</head>
 <body>
 <header>
- <div><div class="brand">PIANO <span style="color:var(--accent)">L6</span></div><div class="sub">先点“开启声音”，再弹奏</div></div>
- <div class="controls"><div class="volume"><span>音量</span><input id="vol" type="range" min="0" max="100" value="55"></div><button id="sound">开启声音</button><button id="full">全屏</button></div>
+  <div class="brand">PIANO L6 <span>V4.3.5</span></div>
+  <div class="status" id="status">真实钢琴采样 · 尚未初始化</div>
 </header>
-<main>
- <div class="info"><span>两组八度 · C4 — C6</span><span id="note">准备就绪</span></div>
- <div class="keyboard" id="keyboard" aria-label="钢琴键盘"></div>
-</main>
-<footer>请仅在车辆安全停放时使用 · Piano L6 V2.2</footer>
+<div class="controls">
+  <button class="primary" id="start">开启钢琴 / 加载音色</button>
+  <select id="song" aria-label="选择曲目">
+    <option value="twinkle">小星星</option>
+    <option value="tiger">两只老虎</option>
+    <option value="ode">欢乐颂</option>
+  </select>
+  <select id="mode" aria-label="演奏模式"><option value="practice">跟弹模式</option><option value="free">自由演奏</option></select>
+  <button id="accentBtn">重音:关闭</button>
+  <button id="restart">重新开始</button>
+  <button id="fullscreen">全屏</button>
+  <label style="font-size:11px;color:var(--muted)">音量 <input id="volume" type="range" min="0" max="1" step=".05" value=".8"></label>
+</div>
+<section id="score-panel">
+  <div class="score-head">
+    <div class="song-name" id="song-title">小星星 · C大调</div>
+    <div id="progress">准备就绪</div>
+  </div>
+  <div id="score-window" aria-label="点击任意音符，从该处开始跟弹"><div id="score-track"></div></div>
+  <div id="score-hint">跟弹：点击任意谱音跳转；自由演奏：每弹一个音自动记谱，点击某个谱音可删除它及后续记录。重音开启后下一个音符音量+30%，简谱显示>。</div>
+</section>
+<div id="notice">首次点击后加载钢琴采样，请稍候。</div>
+<div id="keyboard-wrap"><div id="keyboard" aria-label="简谱白键键盘"></div></div>
+<footer>请仅在车辆安全停放时使用 · Salamander Grand Piano by Alexander Holm · CC BY 3.0</footer>
 <script>
-'use strict';
-const kb=document.getElementById('keyboard'), noteLabel=document.getElementById('note');
-const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const blackMidi=[61,63,66,68,70,73,75,78,80,82];
-const keyData=[];
-let audio=null, master=null, volume=.55, audioReady=false;
-const voices=new Map();
+(() => {
+  'use strict';
+  const BASE = 'https://tonejs.github.io/audio/salamander/';
+  const anchors = [
+    {n:60,file:'C4.mp3'}, {n:63,file:'Ds4.mp3'}, {n:66,file:'Fs4.mp3'},
+    {n:69,file:'A4.mp3'}, {n:72,file:'C5.mp3'}, {n:75,file:'Ds5.mp3'},
+    {n:78,file:'Fs5.mp3'}, {n:81,file:'A5.mp3'}, {n:84,file:'C6.mp3'},
+    {n:87,file:'Ds6.mp3'},{n:90,file:'Fs6.mp3'},{n:93,file:'A6.mp3'}
+  ];
+  const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+  const C_MAJOR_STEPS=[0,2,4,5,7,9,11];
+  const DEGREE_NAMES=['1','2','3','4','5','6','7'];
+  // 三组八度：C4‑B6，共21白键
+  const whiteNotes=Array.from({length:21},(_,i)=>{
+    const octave=Math.floor(i/7);
+    const degree=i%7;
+    return 60 + octave*12 + C_MAJOR_STEPS[degree];
+  });
+  const solfege=Array.from({length:21},(_,i)=>DEGREE_NAMES[i%7]);
+  const octaveLabels=Array.from({length:21},(_,i)=>{
+    const octave=Math.floor(i/7);
+    if(octave===0) return '';
+    if(octave===1) return '̇';
+    if(octave===2) return '̈';
+    return '';
+  });
+  const pitchToDegree=new Map(whiteNotes.map((midi,i)=>[midi,DEGREE_NAMES[i%7]]));
+  const songs={
+    twinkle:{title:'小星星 · C大调',notes:[60,60,67,67,69,69,67,65,65,64,64,62,62,60,67,67,65,65,64,64,62,67,67,65,65,64,64,62,60,60,67,67,69,69,67,65,65,64,64,62,62,60]},
+    tiger:{title:'两只老虎 · C大调',notes:[60,62,64,60,60,62,64,60,64,65,67,64,65,67,67,69,67,65,64,60,67,69,67,65,64,60,60,55+5,60,60,55+5,60]},
+    ode:{title:'欢乐颂 · C大调',notes:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60]}
+  };
+  const keyboard=document.getElementById('keyboard');
+  const status=document.getElementById('status');
+  const notice=document.getElementById('notice');
+  const start=document.getElementById('start');
+  const volume=document.getElementById('volume');
+  const scoreTrack=document.getElementById('score-track');
+  const scoreWindow=document.getElementById('score-window');
+  const progress=document.getElementById('progress');
+  const songSelect=document.getElementById('song');
+  const accentBtn=document.getElementById('accentBtn');
 
-function makeKeys(){
-  for(let midi=60;midi<=84;midi++){
-    const name=names[midi%12], octave=Math.floor(midi/12)-1;
-    const el=document.createElement('div');
-    if(name.includes('#')){
-      el.className='black';el.dataset.midi=midi;
-      const whiteBefore=[60,62,65,67,69,72,74,77,79,81,84].filter(n=>n<midi).length;
-      el.style.left=(whiteBefore/15*100)+'%';
-      el.innerHTML='<span>'+name+'</span>';
+  const voices=new Map();
+  let ready=false, masterVolume=.8, sequence=0, currentSong='twinkle', cursor=0, currentMode='practice', freeNotes=[];
+  let freeAccentFlags=[]; //自由演奏标记哪个音符为重音
+  let scoreAnchorX=null;
+  let accentNext=false; //是否下一个音符开启重音
+
+  accentBtn.addEventListener('click',()=>{
+    accentNext=!accentNext;
+    if(accentNext){
+      accentBtn.textContent="重音:开启(下一键生效)";
+      accentBtn.classList.add('accent-on');
+      notice.textContent="✅重音开启：下一个弹奏音符音量+30%，简谱出现 >";
     }else{
-      el.className='white';el.dataset.midi=midi;
-      el.innerHTML='<span>'+name+octave+'</span>';
+      accentBtn.textContent="重音:关闭";
+      accentBtn.classList.remove('accent-on');
+      notice.textContent="重音已关闭";
     }
-    kb.appendChild(el);keyData.push({midi,name:name+octave,el});
+  });
+
+  function noteName(n){return names[n%12]+(Math.floor(n/12)-1);}
+  function nearestAnchor(n){return anchors.reduce((best,a)=>Math.abs(a.n-n)<Math.abs(best.n-n)?a:best,anchors[0]);}
+  function keyForNote(n){return document.querySelector('.white[data-note="'+n+'"]');}
+
+  function triggerScoreVine(key,target){
+    target=target || scoreTrack.children[cursor] || scoreTrack.children[Math.max(0,cursor-1)];
+    if(!target)return;
+    const kr=key.getBoundingClientRect(), tr=target.getBoundingClientRect();
+    const sx=kr.left+kr.width/2, sy=kr.top+3;
+    const ex=tr.left+tr.width/2, ey=tr.bottom+2;
+    const overlay=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    overlay.setAttribute('class','vine-overlay');overlay.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`);overlay.setAttribute('preserveAspectRatio','none');
+    const ns='http://www.w3.org/2000/svg';
+    const dx=ex-sx, dy=ey-sy;
+    const bend=Math.max(35,Math.min(150,Math.abs(dx)*.28));
+    const dir=dx>=0?1:-1;
+    const defs=[
+      [`M ${sx} ${sy} C ${sx+dir*bend} ${sy-75}, ${ex-dir*bend} ${ey+65}, ${ex} ${ey}`,'main'],
+      [`M ${sx+dx*.34} ${sy+dy*.34} C ${sx+dx*.34+dir*42} ${sy+dy*.34-42}, ${sx+dx*.48+dir*50} ${sy+dy*.48-20}, ${sx+dx*.55} ${sy+dy*.55}`,'branch'],
+      [`M ${sx+dx*.63} ${sy+dy*.63} C ${sx+dx*.63-dir*36} ${sy+dy*.63-42}, ${sx+dx*.76-dir*42} ${sy+dy*.76-20}, ${sx+dx*.82} ${sy+dy*.82}`,'fine'],
+      [`M ${sx+dx*.22} ${sy+dy*.22} C ${sx+dx*.22+dir*30} ${sy+dy*.22-48}, ${sx+dx*.34+dir*35} ${sy+dy*.34-40}, ${sx+dx*.4} ${sy+dy*.4}`,'fine']
+    ];
+    defs.forEach(([d,kind],i)=>{const path=document.createElementNS(ns,'path');path.setAttribute('d',d);if(kind!=='main')path.setAttribute('class',kind);const len=path.getTotalLength();path.style.setProperty('--len',len);path.style.animationDelay=(i*55)+'ms';overlay.appendChild(path);});
+    document.body.appendChild(overlay);setTimeout(()=>overlay.remove(),1250);
   }
-}
-makeKeys();
 
-function initAudio(){
-  if(audio)return true;
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC){noteLabel.textContent='浏览器不支持音频';return false;}
-  try{
-    audio=new AC({latencyHint:'interactive'});
-    master=audio.createGain();
-    master.gain.value=volume;
-    master.connect(audio.destination);
-    return true;
-  }catch(err){noteLabel.textContent='音频初始化失败';return false;}
-}
-async function enableAudio(){
-  if(!initAudio())return;
-  try{
-    if(audio.state!=='running')await audio.resume();
-    audioReady=(audio.state==='running');
-    document.getElementById('sound').textContent=audioReady?'声音已开启':'点击开启声音';
-    noteLabel.textContent=audioReady?'可以弹奏':'请再次点击开启声音';
-  }catch(err){audioReady=false;noteLabel.textContent='车机未允许音频播放';}
-}
-function play(midi,pointerId){
-  if(!audioReady||!audio||audio.state!=='running')return;
-  const id=String(pointerId);
-  if(voices.has(id))return;
-  const t=audio.currentTime;
-  const freq=440*Math.pow(2,(midi-69)/12);
-  const amp=audio.createGain();
-  amp.gain.setValueAtTime(0.0001,t);
-  amp.gain.exponentialRampToValueAtTime(.20,t+.006);
-  amp.gain.setTargetAtTime(.0001,t+1.0,.55);
-  amp.connect(master);
+  function updateNextKey(){
+    keyboard.querySelectorAll('.white.next-key').forEach(el=>el.classList.remove('next-key'));
+    const notes=songs[currentSong].notes;
+    if(cursor<notes.length){const next=keyForNote(notes[cursor]);if(next)next.classList.add('next-key');}
+  }
 
-  // 轻量级谐波合成，减少每次触摸创建的音频节点数量。
-  const osc=audio.createOscillator();
-  osc.type='triangle';
-  osc.frequency.setValueAtTime(freq,t);
-  osc.connect(amp);
-  osc.start(t);
+  function renderKeyboard(){
+    whiteNotes.forEach((n,i)=>{
+      const el=document.createElement('div');
+      el.className='white';el.dataset.note=String(n);el.setAttribute('aria-label',solfege[i]+' '+noteName(n));
+      const label=document.createElement('div');label.className='key-label';
+      const dot=octaveLabels[i];
+      label.innerHTML=solfege[i]+(dot?'<span class="octave">'+dot+'</span>':'')+'<span class="key-note">'+noteName(n)+'</span>';
+      el.appendChild(label);
+      el.addEventListener('pointerdown',e=>{
+        if(!ready)return;
+        e.preventDefault();
+        try{el.setPointerCapture(e.pointerId)}catch(_){}
+        el.classList.add('active');
+        playNote(n, accentNext);
+        const target=handleAnswer(n,el, accentNext);
+        if(target)triggerScoreVine(el,target);
+        //重音只生效一次
+        if(accentNext){
+          accentNext=false;
+          accentBtn.textContent="重音:关闭";
+          accentBtn.classList.remove('accent-on');
+        }
+      });
+      const release=()=>el.classList.remove('active');
+      el.addEventListener('pointerup',release);
+      el.addEventListener('pointercancel',release);
+      el.addEventListener('lostpointercapture',release);
+      keyboard.appendChild(el);
+    });
+  }
 
-  const voice={midi,amp,osc,stopping:false};
-  voices.set(id,voice);
-  voice.el=kb.querySelector('[data-midi="'+midi+'"]');
-  if(voice.el)voice.el.classList.add('active');
-  noteLabel.textContent=keyData.find(k=>k.midi===midi)?.name||'';
-}
-function stop(pointerId){
-  const id=String(pointerId),v=voices.get(id);
-  if(!v||v.stopping||!audio)return;
-  v.stopping=true;
-  const t=audio.currentTime;
-  try{
-    v.amp.gain.cancelScheduledValues(t);
-    v.amp.gain.setTargetAtTime(.0001,t,.075);
-    v.osc.stop(t+.35);
-    v.osc.onended=()=>{
-      try{v.osc.disconnect();v.amp.disconnect();}catch(e){}
-    };
-  }catch(e){}
-  voices.delete(id);
-  const sameNote=[...voices.values()].some(x=>x.midi===v.midi);
-  if(!sameNote&&v.el)v.el.classList.remove('active');
-}
-function releaseAll(){for(const id of [...voices.keys()])stop(id);}
+  function activeNotes(){return currentMode==='free'?freeNotes:songs[currentSong].notes;}
+  function activeAccentFlags(){return currentMode==='free'?freeAccentFlags:[];}
 
-kb.addEventListener('pointerdown',e=>{
-  const el=e.target.closest('[data-midi]');
-  if(!el)return;
-  e.preventDefault();
-  if(!audioReady){noteLabel.textContent='请先点击开启声音';return;}
-  const midi=Number(el.dataset.midi);
-  try{kb.setPointerCapture(e.pointerId);}catch(err){}
-  play(midi,e.pointerId);
-},{passive:false});
-kb.addEventListener('pointerup',e=>stop(e.pointerId));
-kb.addEventListener('pointercancel',e=>stop(e.pointerId));
-kb.addEventListener('lostpointercapture',e=>stop(e.pointerId));
-window.addEventListener('blur',releaseAll);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});
-document.getElementById('sound').addEventListener('click',enableAudio);
-document.getElementById('vol').addEventListener('input',e=>{
-  volume=Number(e.target.value)/100;
-  if(master&&audio){master.gain.setTargetAtTime(volume,audio.currentTime,.015);}
-});
-document.getElementById('full').addEventListener('click',async()=>{
-  try{
-    const target=document.documentElement;
-    if(document.fullscreenElement){await document.exitFullscreen();}
-    else if(target.requestFullscreen){await target.requestFullscreen();}
-    else{noteLabel.textContent='车机浏览器不支持网页全屏';}
-  }catch(e){noteLabel.textContent='车机浏览器限制了全屏';}
-});
+  function makeScoreNote(n,i,isAccent=false){
+    const span=document.createElement('span');span.className='note';span.dataset.index=String(i);
+    const degree=pitchToDegree.get(n);const oct=Math.floor((n-60)/12);
+    if(isAccent){
+      span.innerHTML=`<span class="accent-mark">></span>${degree||'?'}`;
+    }else{
+      span.textContent=degree||'?';
+    }
+    span.setAttribute('role','button');
+    if(currentMode==='free'){
+      span.setAttribute('aria-label','删除第'+(i+1)+'个音符及后续记录');
+      span.addEventListener('click',()=>{
+        freeNotes=freeNotes.slice(0,i);
+        freeAccentFlags=freeAccentFlags.slice(0,i);
+        renderScore();
+        notice.textContent=i===0?'已清空自由演奏记录。':'已删除所选音符及后续记录。';
+      });
+    }else{
+      span.setAttribute('aria-label','从第'+(i+1)+'个音符开始：'+(degree||'未知音'));
+      span.addEventListener('click',()=>{cursor=i;updateScore();notice.textContent='已跳转到第 '+(i+1)+' 个音符，从这里开始跟弹。';});
+    }
+    if(oct>0){const dot=document.createElement('span');dot.className='octave';dot.textContent=oct===1?'̇':'̈';span.appendChild(dot);}
+    return span;
+  }
+
+  function renderScore(){
+    scoreTrack.innerHTML='';
+    const notes=activeNotes();
+    const accFlags=activeAccentFlags();
+    notes.forEach((n,i)=>scoreTrack.appendChild(makeScoreNote(n,i, !!accFlags[i])));
+    cursor=0;updateScore();
+    if(currentMode==='free'){
+      progress.textContent=freeNotes.length+' 个音符';
+      document.getElementById('song-title').textContent='自由演奏 · 实时记谱';
+    }
+    else document.getElementById('song-title').textContent=songs[currentSong].title;
+  }
+
+  function updateScore(){
+    const nodes=scoreTrack.children;
+    [...nodes].forEach((el,i)=>{el.className='note'+(i<cursor?' done':i===cursor&&currentMode==='practice'?' current':'');});
+    if(currentMode==='free'){progress.textContent=freeNotes.length+' 个音符';scoreTrack.style.transform='translateX(0px)';return;}
+    const total=songs[currentSong].notes.length;
+    progress.textContent=cursor>=total?'完成！':(cursor+1)+' / '+total;
+    const active=nodes[cursor];
+    if(scoreAnchorX===null)scoreAnchorX=scoreWindow.clientWidth/2;
+    if(active){const target=active.offsetLeft+active.offsetWidth/2;scoreTrack.style.transform='translateX('+(scoreAnchorX-target)+'px)';}
+    else scoreTrack.style.transform='translateX('+(scoreWindow.clientWidth-scoreTrack.scrollWidth-8)+'px)';
+    updateNextKey();
+  }
+
+  function handleAnswer(n,el,isAccentNote){
+    if(currentMode==='free'){
+      const i=freeNotes.length;
+      freeNotes.push(n);
+      freeAccentFlags.push(isAccentNote);
+      const span=makeScoreNote(n,i,isAccentNote);
+      scoreTrack.appendChild(span);
+      progress.textContent=freeNotes.length+' 个音符';
+      notice.textContent='已记录：'+(pitchToDegree.get(n)||'?')+(isAccentNote?"（重音>）":"")+'。点击谱音可删除该音及之后的记录。';
+      return span;
+    }
+    const notes=songs[currentSong].notes;
+    if(cursor>=notes.length){notice.textContent='这首曲子已经弹完，点击“重新开始”再来一次。';return null;}
+    const target=scoreTrack.children[cursor];
+    if(n===notes[cursor]){
+      cursor++;updateScore();notice.textContent=cursor>=notes.length?'太棒了！整首曲子完成。':'正确，继续下一个音符。';return target;
+    }else{
+      el.classList.add('wrong-key');setTimeout(()=>el.classList.remove('wrong-key'),180);
+      const expected=notes[cursor];notice.textContent='再试一次：当前需要 '+(pitchToDegree.get(expected)||'对应音')+'。';
+      if(target){target.classList.add('wrong');setTimeout(()=>target.classList.remove('wrong'),180);}return target;
+    }
+  }
+
+  function getVoice(anchor){
+    let pool=voices.get(anchor.n);
+    if(!pool){
+      pool=[];
+      for(let i=0;i<3;i++){
+        const audio=new Audio(BASE+anchor.file);
+        audio.preload='auto';audio.volume=masterVolume;audio.playsInline=true;audio.preservesPitch=false;audio.mozPreservesPitch=false;audio.webkitPreservesPitch=false;
+        pool.push({audio,busy:false,stamp:0});
+      }
+      voices.set(anchor.n,pool);
+    }
+    let voice=pool.find(v=>v.audio.paused||v.audio.ended);
+    if(!voice)voice=pool.reduce((a,b)=>a.stamp<=b.stamp?a:b);
+    return voice;
+  }
+
+  function playNote(n, isAccent=false){
+    const anchor=nearestAnchor(n),voice=getVoice(anchor),audio=voice.audio;
+    voice.stamp=++sequence;
+    let vol = masterVolume;
+    if(isAccent){
+      vol = Math.min(1.0, vol * 1.30); //重音音量+30%，上限1.0
+    }
+    try{
+      audio.pause();audio.currentTime=0;
+      audio.playbackRate=Math.pow(2,(n-anchor.n)/12);
+      audio.volume=vol;
+      const p=audio.play();
+      if(p&&p.catch)p.catch(()=>{notice.textContent='音频播放失败：请检查车机网络并重新加载音色。';});
+    }catch(err){notice.textContent='播放异常，请重新初始化音频。';}
+  }
+
+  async function initialize(){
+    start.disabled=true;status.textContent='正在加载真实钢琴音色…';notice.textContent='正在预加载采样，首次加载需要网络。';
+    try{
+      const audios=[];
+      for(const a of anchors){
+        const audio=new Audio(BASE+a.file);audio.preload='auto';audio.volume=0;audio.playsInline=true;audio.preservesPitch=false;audio.mozPreservesPitch=false;audio.webkitPreservesPitch=false;audio.load();audios.push(audio);
+      }
+      await Promise.all(audios.map(audio=>new Promise(resolve=>{
+        if(audio.readyState>=2){resolve();return;}
+        const done=()=>{cleanup();resolve();};
+        const cleanup=()=>{audio.removeEventListener('canplaythrough',done);audio.removeEventListener('loadeddata',done);audio.removeEventListener('error',done);};
+        audio.addEventListener('canplaythrough',done,{once:true});audio.addEventListener('loadeddata',done,{once:true});audio.addEventListener('error',done,{once:true});
+        setTimeout(done,9000);
+      })));
+      ready=true;status.textContent='真实钢琴音色已就绪';notice.textContent='可以开始跟弹。';start.textContent='音色已加载';start.disabled=false;
+      anchors.forEach(a=>getVoice(a));
+    }catch(e){status.textContent='音色加载未完成';notice.textContent='请检查车机网络后重新点击加载。';start.disabled=false;}
+  }
+
+  start.addEventListener('click',()=>{if(!ready)initialize();});
+  volume.addEventListener('input',()=>{
+    masterVolume=Number(volume.value);
+    voices.forEach(pool=>pool.forEach(v=>v.audio.volume=masterVolume));
+  });
+
+  const modeSelect=document.getElementById('mode');
+  modeSelect.addEventListener('change',()=>{
+    currentMode=modeSelect.value;scoreAnchorX=null;songSelect.disabled=currentMode==='free';
+    document.getElementById('score-hint').textContent=currentMode==='free'?'自由演奏：每弹一个音自动记谱；点击某个谱音，删除它及后续所有记录。重音开启后下一个音符音量+30%，简谱出现>。':'跟弹：点击任意谱音跳转；弹对当前音符才会推进。重音开启后下一个音符音量+30%，简谱显示>。';
+    renderScore();notice.textContent=currentMode==='free'?'进入自由演奏，尽情弹奏吧。':'已返回跟弹模式。';
+  });
+
+  songSelect.addEventListener('change',()=>{currentSong=songSelect.value;scoreAnchorX=null;renderScore();notice.textContent='曲目已切换，从第一个音符开始。';});
+  document.getElementById('restart').addEventListener('click',()=>{
+    scoreAnchorX=null;
+    if(currentMode==='free'){
+      freeNotes=[];
+      freeAccentFlags=[];
+    }
+    renderScore();
+    notice.textContent=currentMode==='free'?'自由演奏记录已清空。':'已重新开始，请弹奏第一个音符。';
+  });
+
+  document.getElementById('fullscreen').addEventListener('click',async()=>{
+    try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(_){notice.textContent='当前车机浏览器不支持网页全屏，请使用浏览器自身全屏功能。';}
+  });
+
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)keyboard.querySelectorAll('.active').forEach(el=>el.classList.remove('active'));});
+
+  renderKeyboard();renderScore();
+})();
 </script>
 </body>
 </html>
