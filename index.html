@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10141d">
+<title>Piano L6 V2.2</title>
+<style>
+:root{--bg:#10141d;--panel:#1a2130;--muted:#9ba8bd;--white:#f7f8fb;--accent:#77d7c2}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:clamp(8px,1.5vw,22px);gap:clamp(6px,1vw,12px);touch-action:pan-x pan-y}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px}
+.brand{font-size:clamp(18px,2.2vw,30px);font-weight:700;letter-spacing:.04em}
+.sub{font-size:clamp(10px,1.1vw,14px);color:var(--muted);margin-top:2px}
+.controls{display:flex;align-items:center;gap:8px}
+button{border:1px solid #394458;background:var(--panel);color:#fff;border-radius:10px;padding:9px 12px;font-size:clamp(11px,1.1vw,15px);white-space:nowrap}
+button:active{background:#34435a}
+.volume{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+input{width:clamp(65px,9vw,120px);accent-color:var(--accent)}
+main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.info{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:clamp(11px,1.2vw,15px)}
+#note{color:var(--accent);font-weight:700;font-size:clamp(16px,1.8vw,24px)}
+.keyboard{height:75vh;height:75svh;min-height:220px;position:relative;display:flex;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;border-radius:0 0 10px 10px;overflow:hidden}
+.white{position:relative;flex:1;min-width:0;background:linear-gradient(180deg,#fff 0%,#e8edf3 100%);border:1px solid #aab2bf;border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:clamp(7px,1.2vw,14px);color:#536071;font-size:clamp(9px,1vw,14px);box-shadow:inset 0 -4px 0 #d1d8e1}
+.white.active{background:linear-gradient(180deg,#d8fff5,#8de3d0);box-shadow:inset 0 -4px 0 #58bda9}
+.black{position:absolute;z-index:2;top:0;height:60%;width:4.4%;transform:translateX(-50%);background:linear-gradient(100deg,#303847,#111722 70%);border:1px solid #05080e;border-radius:0 0 5px 5px;box-shadow:0 4px 6px #0008;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;color:#aeb8c8;font-size:clamp(8px,.8vw,11px)}
+.black.active{background:linear-gradient(100deg,#75cdbb,#2b8274);color:#061b18}
+footer{text-align:center;color:#718096;font-size:clamp(9px,.9vw,12px)}
+@media(max-width:650px){body{padding:7px}.volume span{display:none}.black{width:5%}}
+@media(orientation:landscape) and (min-width:700px){body{padding:12px 20px}main{gap:7px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">PIANO <span style="color:var(--accent)">L6</span></div><div class="sub">先点“开启声音”，再弹奏</div></div>
+ <div class="controls"><div class="volume"><span>音量</span><input id="vol" type="range" min="0" max="100" value="55"></div><button id="sound">开启声音</button><button id="full">全屏</button></div>
+</header>
+<main>
+ <div class="info"><span>两组八度 · C4 — C6</span><span id="note">准备就绪</span></div>
+ <div class="keyboard" id="keyboard" aria-label="钢琴键盘"></div>
+</main>
+<footer>请仅在车辆安全停放时使用 · Piano L6 V2.2</footer>
+<script>
+'use strict';
+const kb=document.getElementById('keyboard'), noteLabel=document.getElementById('note');
+const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const blackMidi=[61,63,66,68,70,73,75,78,80,82];
+const keyData=[];
+let audio=null, master=null, volume=.55, audioReady=false;
+const voices=new Map();
+
+function makeKeys(){
+  for(let midi=60;midi<=84;midi++){
+    const name=names[midi%12], octave=Math.floor(midi/12)-1;
+    const el=document.createElement('div');
+    if(name.includes('#')){
+      el.className='black';el.dataset.midi=midi;
+      const whiteBefore=[60,62,65,67,69,72,74,77,79,81,84].filter(n=>n<midi).length;
+      el.style.left=(whiteBefore/15*100)+'%';
+      el.innerHTML='<span>'+name+'</span>';
+    }else{
+      el.className='white';el.dataset.midi=midi;
+      el.innerHTML='<span>'+name+octave+'</span>';
+    }
+    kb.appendChild(el);keyData.push({midi,name:name+octave,el});
+  }
+}
+makeKeys();
+
+function initAudio(){
+  if(audio)return true;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){noteLabel.textContent='浏览器不支持音频';return false;}
+  try{
+    audio=new AC({latencyHint:'interactive'});
+    master=audio.createGain();
+    master.gain.value=volume;
+    master.connect(audio.destination);
+    return true;
+  }catch(err){noteLabel.textContent='音频初始化失败';return false;}
+}
+async function enableAudio(){
+  if(!initAudio())return;
+  try{
+    if(audio.state!=='running')await audio.resume();
+    audioReady=(audio.state==='running');
+    document.getElementById('sound').textContent=audioReady?'声音已开启':'点击开启声音';
+    noteLabel.textContent=audioReady?'可以弹奏':'请再次点击开启声音';
+  }catch(err){audioReady=false;noteLabel.textContent='车机未允许音频播放';}
+}
+function play(midi,pointerId){
+  if(!audioReady||!audio||audio.state!=='running')return;
+  const id=String(pointerId);
+  if(voices.has(id))return;
+  const t=audio.currentTime;
+  const freq=440*Math.pow(2,(midi-69)/12);
+  const amp=audio.createGain();
+  amp.gain.setValueAtTime(0.0001,t);
+  amp.gain.exponentialRampToValueAtTime(.20,t+.006);
+  amp.gain.setTargetAtTime(.0001,t+1.0,.55);
+  amp.connect(master);
+
+  // 轻量级谐波合成，减少每次触摸创建的音频节点数量。
+  const osc=audio.createOscillator();
+  osc.type='triangle';
+  osc.frequency.setValueAtTime(freq,t);
+  osc.connect(amp);
+  osc.start(t);
+
+  const voice={midi,amp,osc,stopping:false};
+  voices.set(id,voice);
+  voice.el=kb.querySelector('[data-midi="'+midi+'"]');
+  if(voice.el)voice.el.classList.add('active');
+  noteLabel.textContent=keyData.find(k=>k.midi===midi)?.name||'';
+}
+function stop(pointerId){
+  const id=String(pointerId),v=voices.get(id);
+  if(!v||v.stopping||!audio)return;
+  v.stopping=true;
+  const t=audio.currentTime;
+  try{
+    v.amp.gain.cancelScheduledValues(t);
+    v.amp.gain.setTargetAtTime(.0001,t,.075);
+    v.osc.stop(t+.35);
+    v.osc.onended=()=>{
+      try{v.osc.disconnect();v.amp.disconnect();}catch(e){}
+    };
+  }catch(e){}
+  voices.delete(id);
+  const sameNote=[...voices.values()].some(x=>x.midi===v.midi);
+  if(!sameNote&&v.el)v.el.classList.remove('active');
+}
+function releaseAll(){for(const id of [...voices.keys()])stop(id);}
+
+kb.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-midi]');
+  if(!el)return;
+  e.preventDefault();
+  if(!audioReady){noteLabel.textContent='请先点击开启声音';return;}
+  const midi=Number(el.dataset.midi);
+  try{kb.setPointerCapture(e.pointerId);}catch(err){}
+  play(midi,e.pointerId);
+},{passive:false});
+kb.addEventListener('pointerup',e=>stop(e.pointerId));
+kb.addEventListener('pointercancel',e=>stop(e.pointerId));
+kb.addEventListener('lostpointercapture',e=>stop(e.pointerId));
+window.addEventListener('blur',releaseAll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});
+document.getElementById('sound').addEventListener('click',enableAudio);
+document.getElementById('vol').addEventListener('input',e=>{
+  volume=Number(e.target.value)/100;
+  if(master&&audio){master.gain.setTargetAtTime(volume,audio.currentTime,.015);}
+});
+document.getElementById('full').addEventListener('click',async()=>{
+  try{
+    const target=document.documentElement;
+    if(document.fullscreenElement){await document.exitFullscreen();}
+    else if(target.requestFullscreen){await target.requestFullscreen();}
+    else{noteLabel.textContent='车机浏览器不支持网页全屏';}
+  }catch(e){noteLabel.textContent='车机浏览器限制了全屏';}
+});
+</script>
+</body>
+</html>
