@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Piano L6 音频诊断</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#10141d;color:#eef3fb;font-family:system-ui,sans-serif}
+h2{margin:0 0 6px}p{color:#aab6c8;line-height:1.5}.card{background:#1b2432;border:1px solid #344156;border-radius:14px;padding:14px;margin:12px 0}
+button{background:#75d6c1;color:#071b18;border:0;border-radius:10px;padding:14px 16px;font-size:16px;font-weight:700;width:100%;margin:6px 0}
+button.secondary{background:#334156;color:white}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d6e4f5;font-size:13px;line-height:1.6;margin:0}
+#status{color:#75d6c1;font-weight:700}
+.small{font-size:12px;color:#91a0b5}
+</style>
+</head>
+<body>
+<h2>Piano L6 音频诊断</h2>
+<p>请在车辆安全停放时测试。先点击“启动音频”，再点击测试音。不要在行驶中操作。</p>
+<div class="card">
+ <div id="status">状态：尚未启动</div>
+ <button id="start">启动音频 / 读取参数</button>
+ <button id="tone">单次发声测试</button>
+ <button class="secondary" id="burst">连续 10 次发声测试</button>
+ <button class="secondary" id="stop">停止测试</button>
+</div>
+<div class="card"><h3>浏览器与音频参数</h3><pre id="info">等待读取……</pre></div>
+<div class="card"><h3>测试记录</h3><pre id="log">尚无记录</pre></div>
+<p class="small">说明：baseLatency / outputLatency 是浏览器报告值，不等同于触摸到扬声器发声的总延迟。实际总延迟需要外部录音或高速摄像测量。</p>
+<script>
+let ctx=null,master=null,logs=[];
+const $=id=>document.getElementById(id);
+function log(s){logs.unshift(new Date().toLocaleTimeString()+'  '+s);$('log').textContent=logs.slice(0,15).join('\n')}
+function readInfo(){
+ const lines=[];
+ lines.push('User Agent: '+navigator.userAgent);
+ lines.push('平台: '+navigator.platform);
+ lines.push('语言: '+navigator.language);
+ lines.push('硬件并发数: '+(navigator.hardwareConcurrency||'未提供'));
+ lines.push('设备内存提示: '+(navigator.deviceMemory||'未提供')+' GB');
+ lines.push('AudioContext: '+(window.AudioContext?'支持':'不支持'));
+ if(ctx){
+  lines.push('状态: '+ctx.state);
+  lines.push('采样率: '+ctx.sampleRate+' Hz');
+  lines.push('baseLatency: '+(ctx.baseLatency===undefined?'未提供':(ctx.baseLatency*1000).toFixed(2)+' ms'));
+  lines.push('outputLatency: '+(ctx.outputLatency===undefined?'未提供':(ctx.outputLatency*1000).toFixed(2)+' ms'));
+  lines.push('当前时间: '+ctx.currentTime.toFixed(3)+' s');
+ }
+ $('info').textContent=lines.join('\n');
+}
+$('start').onclick=async()=>{
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  ctx=new AC({latencyHint:'interactive'});
+  master=ctx.createGain();master.gain.value=.35;master.connect(ctx.destination);
+  await ctx.resume();
+  $('status').textContent='状态：'+ctx.state;
+  readInfo();log('音频启动，状态='+ctx.state);
+ }catch(e){$('status').textContent='启动失败：'+e.message;log('启动失败：'+e.message)}
+};
+function beep(){
+ if(!ctx||ctx.state!=='running'){log('未运行：请先启动音频');return}
+ const t=ctx.currentTime,osc=ctx.createOscillator(),g=ctx.createGain();
+ osc.type='sine';osc.frequency.value=660;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6,t+.004);g.gain.setTargetAtTime(0,t+.12,.018);
+ osc.connect(g);g.connect(master);osc.start(t);osc.stop(t+.25);
+ log('已安排声音，AudioContext 时间='+t.toFixed(3)+' s');
+}
+$('tone').onclick=beep;
+$('burst').onclick=()=>{for(let i=0;i<10;i++)setTimeout(beep,i*180);log('开始连续 10 次测试')};
+$('stop').onclick=async()=>{if(ctx){await ctx.close();ctx=null;master=null}$('status').textContent='状态：已停止';readInfo();log('已停止音频')};
+</script>
+</body>
+</html>
